@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ken & Barbie</title>
+    <link rel="icon" type="images/adeline logo.PNG" href="adeline logo.PNG">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: url('static/images/fireworks.jpg') no-repeat center center/cover;
+            color: white;
+            text-align: center;
+            overflow: hidden;
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            font-size: 3em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        p {
+            font-size: 1.2em;
+            margin: 20px 0;
+        }
+
+        .highlight-black {
+            color: black;
+        }
+
+        .countdown {
+            font-size: 2em;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 1.2em;
+            color: #fff;
+            background: #ff4081;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #ff79a1;
+        }
+
+        .confetti, .starfall {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        img {
+            width: 50%;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        audio {
+            margin-top: 20px;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .nav-logo {
+            color: #ff4081;
+            font-size: 1.5em;
+            text-decoration: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.2em;
+            padding: 5px 15px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a.active {
+            color: #ff4081;
+        }
+
+        /* Mobile Navigation */
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 20px;
+            }
+
+            .nav-links a {
+                font-size: 1.1em;
+                padding: 5px 10px;
+            }
+        }
+
+        /* Adjust your existing home section styles */
+        #home {
+            min-height: 100vh;
+            padding-top: 70px; /* Add padding to account for fixed navbar */
+            position: relative;
+            overflow: hidden;
+        }
+
+        #memories {
+            min-height: 100vh;
+            padding: 80px 20px;
+            background: rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .memories-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .memory-item {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            cursor: pointer;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .memory-item img,
+        .memory-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .memory-item:hover img,
+        .memory-item:hover video {
+            transform: scale(1.1);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Sequential animation delay for items */
+        .memory-item:nth-child(1) { animation-delay: 0.1s; }
+        .memory-item:nth-child(2) { animation-delay: 0.2s; }
+        .memory-item:nth-child(3) { animation-delay: 0.3s; }
+        .memory-item:nth-child(4) { animation-delay: 0.4s; }
+        .memory-item:nth-child(5) { animation-delay: 0.5s; }
+        .memory-item:nth-child(6) { animation-delay: 0.6s; }
+
+        /* Lightbox styles */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+        }
+
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 90vh;
+        }
+
+        .lightbox-content img,
+        .lightbox-content video {
+            max-height: 90vh;
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        .close-lightbox {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        /* Styles only for friendship section */
+        #friendship {
+            min-height: 100vh;
+            padding: 80px 20px;
+            background: rgba(0, 0, 0, 0.8);
+            position: relative;
+            z-index: 2;
+        }
+
+        .friendship-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            color: white;
+            background: rgba(255, 64, 129, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .friendship-title {
+            color: #ff4081;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+        }
+
+        .dates-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .date-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 200px;
+        }
+
+        .date-title {
+            color: #ff4081;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .celebration-text {
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin: 30px 0;
+        }
+
+        .heart-icon {
+            color: #ff4081;
+            font-size: 1.2em;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .video-container {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 300px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 64, 129, 0.3);
+            z-index: 2;
+        }
+
+        .video-container video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        @media (max-width: 1200px) {
+            .video-container {
+                display: none; /* Hide on smaller screens to maintain layout */
+            }
+        }
+
+        .home-video-container {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 300px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 64, 129, 0.3);
+            z-index: 2;
+        }
+
+        .home-video-container video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Custom video controls styling */
+        .home-video-container video::-webkit-media-controls-panel {
+            background: rgba(255, 64, 129, 0.2);
+        }
+
+        .home-video-container video::-webkit-media-controls-play-button,
+        .home-video-container video::-webkit-media-controls-volume-slider,
+        .home-video-container video::-webkit-media-controls-timeline {
+            color: #ff4081;
+        }
+
+        /* Mobile responsive styles with unique class name */
+        @media (max-width: 1200px) {
+            .home-video-container {
+                position: relative;
+                right: auto;
+                top: auto;
+                transform: none;
+                width: 80%;
+                max-width: 300px;
+                margin: 20px auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .home-video-container {
+                width: 90%;
+                margin: 15px auto;
+            }
+        }
+
+        /* Responsive styles for all devices */
+        @media screen and (max-width: 1024px) {
+            .dates-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .date-card {
+                width: 90%;
+                max-width: 300px;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            /* Video and song list container */
+            div[style*="display: flex; justify-content: center;"] {
+                flex-direction: column;
+                align-items: center;
+                gap: 30px;
+            }
+
+            /* Video container */
+            video[width="340"] {
+                width: 100%;
+                max-width: 340px;
+                height: auto;
+            }
+
+            /* Song list container */
+            .song-list-container {
+                width: 90% !important;
+                max-width: 340px;
+                margin: 0 auto;
+            }
+
+            /* Celebration text */
+            p[style*="margin-top: 20px"] {
+                width: 90%;
+                max-width: 340px;
+                margin: 20px auto;
+            }
+        }
+
+        @media screen and (max-width: 480px) {
+            .friendship-title {
+                font-size: 1.8em;
+            }
+
+            .date-card {
+                font-size: 0.9em;
+            }
+
+            video[width="340"] {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#home" class="nav-logo">
+                <i class="fas fa-heart"></i>
+                <h6><i>✨❤️✨2025✨❤️✨</i></h6>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="#home" class="active">Home</a></li>
+                <li><a href="#memories">Memories</a></li>
+                <li><a href="#friendship">Friendship</a></li>
+            </ul>
+        </div>
+    </nav>
+    <section id="home">
+        <div class="hero">
+            <h1 class="highlight-black">Happy New Year, BFF!</h1>
+            <p class="highlight-black">Here's to another year filled with love, laughter, and adventures together. ✨❤️✨</p>
+            <img src="static/images/couple.jpg" alt="Happy couple">
+            <div class="countdown">Countdown: <span id="countdown"></span></div>
+            <button onclick="showMessage()">Here we go!</button>
+            <audio controls style="margin-left: 20px; vertical-align: middle;">
+                <source src="audio/Ed Sheeran - Photograph (Official Music Video).mp3" type="audio/mp3">
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+        <div class="home-video-container">
+            <video controls autoplay loop playsinline>
+                <source src="video/video2025.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+        <canvas class="confetti"></canvas>
+        <canvas class="starfall"></canvas>
+    </section>
+    <section id="memories">
+        <div class="memories-grid">
+            <!-- 5 Images -->
+            <div class="memory-item" onclick="openLightbox('static/memories/image1.jpg', 'image')">
+                <img src="images/ad1.jpg" alt="Adeline" loading="lazy">
+            </div>
+            <div class="memory-item" onclick="openLightbox('static/memories/image2.jpg', 'image')">
+                <img src="images/M1.jpg" alt="MUHIRE" loading="lazy">
+            </div>
+            <div class="memory-item" onclick="openLightbox('static/memories/image3.jpg', 'image')">
+                <img src="images/ad2.jpg" alt="Adeline" loading="lazy">
+            </div>
+            <div class="memory-item" onclick="openLightbox('static/memories/image4.jpg', 'image')">
+                <img src="images/M2.jpg" alt="MUHIRE" loading="lazy">
+            </div>
+            <div class="memory-item" onclick="openLightbox('static/memories/image5.jpg', 'image')">
+                <img src="images/ad3.jpg" alt="Adeline" loading="lazy">
+            </div>
+
+            <!-- Video -->
+            <div class="memory-item" onclick="openLightbox('adelinee/VIDEO.mp4', 'video')">
+                <video muted loop>
+                    <source src="video/VIDEO.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <!-- Lightbox -->
+        <div class="lightbox" onclick="closeLightbox()">
+            <div class="lightbox-content"></div>
+            <span class="close-lightbox">&times;</span>
+        </div>
+    </section>
+    <section id="friendship">
+        <div class="friendship-container">
+            <h1 class="friendship-title">Happy Friendship Anniversary! 🎉</h1>
+            
+            <div class="dates-container">
+                <div class="date-card">
+                    <div class="date-title">Barbie's Birthday</div>
+                    <div>August 23, 2008</div>
+                </div>
+                
+                <div class="date-card">
+                    <div class="date-title">Ken's Birthday</div>
+                    <div>August 10, 2007</div>
+                </div>
+                
+                <div class="date-card">
+                    <div class="date-title">Friendship Anniversary</div>
+                    <div>September 8</div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px;">
+                <div style="display: flex; flex-direction: column; align-items: center;">
+                    <video width="340" height="280" controls>
+                        <source src="video/VIDEO.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    
+                    <p style="
+                        margin-top: 20px;
+                        text-align: center;
+                        color: white;
+                        font-size: 1.2em;
+                        line-height: 1.6;
+                        max-width: 340px;
+                    ">
+                        Celebrating the wonderful journey of Ken & Barbie! <br>
+                        <span style="color: #ff4081; font-size: 1.2em;">❤️</span><br>
+                        Together, we cherish every moment, and look forward to new adventures in 2025!
+                    </p>
+                </div>
+
+                <div class="song-list-container" style="
+                    background: rgba(255, 64, 129, 0.1);
+                    padding: 20px;
+                    border-radius: 15px;
+                    backdrop-filter: blur(5px);
+                    width: 300px;
+                ">
+                    <h3 style="color: #ff4081; margin-bottom: 15px; font-size: 1.2em;">Our Playlist</h3>
+                    <ul style="list-style: none; padding: 0; margin: 0; color: white; text-align: left;">
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">1. Umbrella ft Rihanna</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">2. Hero ft Alan walkker</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">3. Smile ft Johnny Stimson</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">4. Photograph - Ed Sheeran</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">5. Control ft Zoe wees</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">6. Dandelions ft Ruth B</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">7. Brown skkin girl ft Beyonce</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">8. Beautiful things ft Benson Boone</li
+                            <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">9. Best friend ft Jason Chen</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">10. Count on me ft Bruno Mars</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">11. One friend ft Dan Seals</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">12. Somewhere only we know ft Kane</li
+                            <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">13. Stuck with you ft Ariane Grande, Justin Bieber</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">14. Between us by Little Mix</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">15. Bam bam by Ed Sheeran ft Cabello</li>
+                        <li style="padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">16. Yebo ft Davido</li
+                
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <audio autoplay loop>
+        <source src="audio/Ed Sheeran - Photograph (Official Music Video).mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        // Countdown Timer
+        function startCountdown() {
+            const targetDate = new Date('January 1, 2025 00:00:00').getTime();
+            const countdownElement = document.getElementById('countdown');
+
+            function updateCountdown() {
+                const now = new Date().getTime();
+                const timeLeft = targetDate - now;
+
+                if (timeLeft <= 0) {
+                    countdownElement.textContent = 'Happy New Year! 🎉';
+                    clearInterval(timer);
+                } else {
+                    const days = Math.floor(timeLeft / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((timeLeft % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+
+                    countdownElement.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+                }
+            }
+
+            const timer = setInterval(updateCountdown, 1000);
+            updateCountdown();
+        }
+
+        startCountdown();
+
+        // Confetti Animation
+        const canvas = document.querySelector('.confetti');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const confettiColors = ['#ff4081', '#ff79a1', '#ffffff', '#ffcc00'];
+        const confettiPieces = [];
+
+        function createConfettiPiece() {
+            return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 10 + 5,
+                color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                speed: Math.random() * 3 + 1,
+                angle: Math.random() * 360,
+            };
+        }
+
+        for (let i = 0; i < 100; i++) {
+            confettiPieces.push(createConfettiPiece());
+        }
+
+        function drawConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            confettiPieces.forEach((piece) => {
+                ctx.fillStyle = piece.color;
+                ctx.beginPath();
+                ctx.arc(piece.x, piece.y, piece.size / 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                piece.y += piece.speed;
+                if (piece.y > canvas.height) {
+                    piece.y = -piece.size;
+                    piece.x = Math.random() * canvas.width;
+                }
+            });
+
+            requestAnimationFrame(drawConfetti);
+        }
+
+        drawConfetti();
+
+        // Surprise Message
+        function showMessage() {
+            alert("You are the best thing that ever happened to me. Let's make 2025 amazing together! ❤️");
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.querySelectorAll('.nav-links a');
+            const sections = document.querySelectorAll('section');
+
+            // Update active nav link on scroll
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (window.scrollY >= (sectionTop - sectionHeight/3)) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').slice(1) === current) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+            // Smooth scroll for navigation links
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href');
+                    const targetSection = document.querySelector(targetId);
+                    
+                    targetSection.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+
+        function openLightbox(src, type) {
+            const lightbox = document.querySelector('.lightbox');
+            const content = document.querySelector('.lightbox-content');
+            
+            if (type === 'image') {
+                content.innerHTML = `<img src="${src}" alt="Memory">`;
+            } else {
+                content.innerHTML = `
+                    <video controls autoplay>
+                        <source src="${src}" type="video/mp4">
+                    </video>
+                `;
+            }
+            
+            lightbox.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            const lightbox = document.querySelector('.lightbox');
+            const content = document.querySelector('.lightbox-content');
+            
+            // Pause video if playing
+            const video = content.querySelector('video');
+            if (video) video.pause();
+            
+            lightbox.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close lightbox with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+
+        // Auto-play videos when they're visible
+        document.addEventListener('DOMContentLoaded', function() {
+            const videos = document.querySelectorAll('.memory-item video');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.play();
+                    } else {
+                        entry.target.pause();
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            videos.forEach(video => observer.observe(video));
+        });
+    </script>
+    <footer style="
+        text-align: center;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        position: relative;
+        z-index: 2;
+        font-size: 0.9em;
+    ">
+        <p>© 2025 Ken & Barbie!
+            <span style="color: #ff4081;">✨❤️✨</span> by <strong style="color:red;">aimlord3</strong>: All rights reserved
+
+    </footer>
+</body>
+</html>
